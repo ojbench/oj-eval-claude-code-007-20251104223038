@@ -21,6 +21,8 @@ Statement::~Statement() = default;
 /* Implementation of RemStatement */
 RemStatement::RemStatement() {}
 
+RemStatement::~RemStatement() {}
+
 void RemStatement::execute(EvalState &state, Program &program) {
     // REM statements do nothing
 }
@@ -51,6 +53,8 @@ void PrintStatement::execute(EvalState &state, Program &program) {
 /* Implementation of InputStatement */
 InputStatement::InputStatement(std::string var) : var(var) {}
 
+InputStatement::~InputStatement() {}
+
 void InputStatement::execute(EvalState &state, Program &program) {
     std::string input;
     getline(std::cin, input);
@@ -67,12 +71,16 @@ void InputStatement::execute(EvalState &state, Program &program) {
 /* Implementation of EndStatement */
 EndStatement::EndStatement() {}
 
+EndStatement::~EndStatement() {}
+
 void EndStatement::execute(EvalState &state, Program &program) {
     throw ErrorException(""); // Special case to signal program end
 }
 
 /* Implementation of GotoStatement */
 GotoStatement::GotoStatement(int lineNumber) : lineNumber(lineNumber) {}
+
+GotoStatement::~GotoStatement() {}
 
 void GotoStatement::execute(EvalState &state, Program &program) {
     if (!program.hasLine(lineNumber)) {
@@ -149,9 +157,36 @@ Statement *parseStatement(TokenScanner &scanner) {
         return new GotoStatement(lineNumber);
     }
     else if (token == "IF") {
-        // For now, let's skip IF statements to test other functionality
-        // We'll come back to fix this after basic testing
-        error("IF statement not yet implemented");
+        // Parse IF statement: IF expression operator expression THEN lineNumber
+        // Use readE directly to parse expressions without consuming all tokens
+        Expression *lhs = readE(scanner);
+
+        std::string op = scanner.nextToken();
+
+        // Validate operator
+        if (op != "=" && op != "<" && op != ">" && op != "<=" && op != ">=" && op != "<>") {
+            delete lhs;
+            error("SYNTAX ERROR");
+        }
+
+        Expression *rhs = readE(scanner);
+
+        std::string thenToken = scanner.nextToken();
+        if (thenToken != "THEN") {
+            delete lhs;
+            delete rhs;
+            error("SYNTAX ERROR");
+        }
+
+        std::string lineStr = scanner.nextToken();
+        if (scanner.getTokenType(lineStr) != NUMBER) {
+            delete lhs;
+            delete rhs;
+            error("SYNTAX ERROR");
+        }
+
+        int targetLine = stringToInteger(lineStr);
+        return new IfStatement(lhs, op, rhs, targetLine);
     }
     else {
         error("SYNTAX ERROR");

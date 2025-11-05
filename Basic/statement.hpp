@@ -93,6 +93,7 @@ public:
 class RemStatement : public Statement {
 public:
     RemStatement();
+    virtual ~RemStatement();
     virtual void execute(EvalState &state, Program &program);
 };
 
@@ -132,6 +133,7 @@ private:
 class InputStatement : public Statement {
 public:
     InputStatement(std::string var);
+    virtual ~InputStatement();
     virtual void execute(EvalState &state, Program &program);
 private:
     std::string var;
@@ -145,6 +147,7 @@ private:
 class EndStatement : public Statement {
 public:
     EndStatement();
+    virtual ~EndStatement();
     virtual void execute(EvalState &state, Program &program);
 };
 
@@ -156,6 +159,7 @@ public:
 class GotoStatement : public Statement {
 public:
     GotoStatement(int lineNumber);
+    virtual ~GotoStatement();
     virtual void execute(EvalState &state, Program &program);
 private:
     int lineNumber;
