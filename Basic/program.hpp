@@ -140,13 +140,33 @@ public:
 
     int getNextLineNumber(int lineNumber);
 
-    //more func to add
-    //todo
+    /*
+     * Method: listAllLines
+     * Usage: program.listAllLines();
+     * -----------------------------
+     * Lists all program lines in ascending order by line number.
+     */
+    void listAllLines();
+
+    /*
+     * Method: hasLine
+     * Usage: if (program.hasLine(lineNumber)) ...
+     * -------------------------------------------
+     * Returns true if the program has a line with the specified number.
+     */
+    bool hasLine(int lineNumber);
+
+    /*
+     * Method: getLineNumbers
+     * Usage: vector<int> lineNumbers = program.getLineNumbers();
+     * ----------------------------------------------------------
+     * Returns all line numbers in the program in ascending order.
+     */
+    std::vector<int> getLineNumbers();
 
 private:
-
-    // Fill this in with whatever types and instance variables you need
-    //todo
+    std::map<int, std::string> sourceLines;
+    std::map<int, Statement*> parsedStatements;
 };
 
 #endif

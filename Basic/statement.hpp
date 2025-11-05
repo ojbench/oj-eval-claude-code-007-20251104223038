@@ -85,4 +85,106 @@ public:
  * specify its own destructor method to free that memory.
  */
 
+/*
+ * Class: RemStatement
+ * -------------------
+ * Represents a REM (remark/comment) statement.
+ */
+class RemStatement : public Statement {
+public:
+    RemStatement();
+    virtual void execute(EvalState &state, Program &program);
+};
+
+/*
+ * Class: LetStatement
+ * -------------------
+ * Represents a LET statement for variable assignment.
+ */
+class LetStatement : public Statement {
+public:
+    LetStatement(Expression *exp);
+    virtual ~LetStatement();
+    virtual void execute(EvalState &state, Program &program);
+private:
+    Expression *exp;
+};
+
+/*
+ * Class: PrintStatement
+ * ---------------------
+ * Represents a PRINT statement for output.
+ */
+class PrintStatement : public Statement {
+public:
+    PrintStatement(Expression *exp);
+    virtual ~PrintStatement();
+    virtual void execute(EvalState &state, Program &program);
+private:
+    Expression *exp;
+};
+
+/*
+ * Class: InputStatement
+ * ---------------------
+ * Represents an INPUT statement for user input.
+ */
+class InputStatement : public Statement {
+public:
+    InputStatement(std::string var);
+    virtual void execute(EvalState &state, Program &program);
+private:
+    std::string var;
+};
+
+/*
+ * Class: EndStatement
+ * -------------------
+ * Represents an END statement to terminate program execution.
+ */
+class EndStatement : public Statement {
+public:
+    EndStatement();
+    virtual void execute(EvalState &state, Program &program);
+};
+
+/*
+ * Class: GotoStatement
+ * --------------------
+ * Represents a GOTO statement for unconditional branching.
+ */
+class GotoStatement : public Statement {
+public:
+    GotoStatement(int lineNumber);
+    virtual void execute(EvalState &state, Program &program);
+private:
+    int lineNumber;
+};
+
+/*
+ * Class: IfStatement
+ * ------------------
+ * Represents an IF-THEN statement for conditional branching.
+ */
+class IfStatement : public Statement {
+public:
+    IfStatement(Expression *lhs, std::string op, Expression *rhs, int targetLine);
+    virtual ~IfStatement();
+    virtual void execute(EvalState &state, Program &program);
+private:
+    Expression *lhs;
+    std::string op;
+    Expression *rhs;
+    int targetLine;
+};
+
+/*
+ * Function: parseStatement
+ * Usage: Statement *stmt = parseStatement(scanner);
+ * -------------------------------------------------
+ * Parses a statement from the token scanner and returns the
+ * appropriate Statement object.
+ */
+Statement *parseStatement(TokenScanner &scanner);
+
 #endif
